@@ -1,0 +1,18 @@
+name: Fraunhofer ARM64 compile probe
+on:
+  push:
+    branches: [dev/fraunhofer-arm64]
+    paths: ['DISCRA-Core/**', '.github/workflows/fraunhofer-arm64.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: test "$(uname -m)" = arm64
+      - run: bash DISCRA-Core/fetch-fraunhofer-xhe.sh
+      - run: cmake -S DISCRA-Core -B DISCRA-Core/build -DCMAKE_OSX_ARCHITECTURES=arm64
+      - run: cmake --build DISCRA-Core/build --parallel
+      - run: file DISCRA-Core/build/discra-probe && DISCRA-Core/build/discra-probe
